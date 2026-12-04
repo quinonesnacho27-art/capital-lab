@@ -664,8 +664,9 @@ function operaciones() {
 }
 function movimientos() {
   const M = B.movimientos || [], k = cuentas();
-  const filas = M.map(x => `<span>${x.quien === "bot" ? "🤖 Traspaso del bot" : x.usdt >= 0 ? "💰 Aporte tuyo" : "↩️ Retiro tuyo"} · ${esc(x.donde)}<br><span class="tenue" style="font-size:12px">${fechaHora(x.t)}</span></span>
-      <span class="n ${x.quien === "bot" ? "" : tono(x.usdt)}">${x.quien === "bot" ? "" : x.usdt >= 0 ? "+" : "−"}${Math.abs(x.usdt).toFixed(2)} USDT</span>`).join("");
+  const traspaso = x => x.donde.includes("→");     // entre tus billeteras: no cambia lo aportado
+  const filas = M.map(x => `<span>${traspaso(x) ? (x.quien === "bot" ? "🤖 Traspaso del bot" : "🔁 Traspaso tuyo") : x.usdt >= 0 ? "💰 Aporte tuyo" : "↩️ Retiro tuyo"} · ${esc(x.donde)}<br><span class="tenue" style="font-size:12px">${fechaHora(x.t)}</span></span>
+      <span class="n ${traspaso(x) ? "" : tono(x.usdt)}">${traspaso(x) ? "" : x.usdt >= 0 ? "+" : "−"}${Math.abs(x.usdt).toFixed(2)} USDT</span>`).join("");
   $("movs").innerHTML = `<p class="tenue" style="margin:0 0 8px">Aportado en total: <b>${k.base.toFixed(2)} USDT</b> (${clp(k.base)}). Hoy vale <b>${k.total.toFixed(2)} USDT</b>. Los aportes y traspasos no cuentan como ganancia.</p>`
     + (filas ? `<div class="desglose">${filas}</div>` : `<p class="tenue" style="margin:0">Sin movimientos registrados.</p>`);
 }
