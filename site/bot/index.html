@@ -231,6 +231,7 @@
       <div class="chips" id="sim-chips" style="margin-top:8px"></div>
       <div style="margin-top:12px"><label for="sim-rep" class="tenue" id="sim-rep-txt"></label>
         <input id="sim-rep" type="range" min="0" max="100" step="10" value="50"></div>
+      <label class="tenue" style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" id="sim-todo" style="width:18px;height:18px;accent-color:var(--acento)"> Mover todo el capital al lado que puede operar (Spot ↔ Futuros)</label>
       <div id="sim-res" style="margin-top:12px"></div>
     </section>
     <section class="panel"><h2>Año por año</h2><div id="sim-anios"></div></section>
@@ -457,7 +458,9 @@ function tarjetaCorto(p) {
         <li><span>3</span><span>Si BTC deja de estar a la baja. Hoy: BTC ${pct(btc.mom)} en 21 días, ${btc.sobre_sma ? "sobre" : "bajo"} su media de 50 días ${ok(btc.mom < 0 && !btc.sobre_sma)}</span></li>
       </ul>
       <p>No hay precio objetivo: es seguimiento de tendencia. Se queda mientras dure la caída y el stop baja con cada nuevo mínimo. En 6 años de historia, cerrar con +2% o +3% ganó más seguido pero rindió menos, porque lo que paga las pérdidas son las pocas caídas grandes. Por eso puede quedar abierta varios días subiendo y bajando: es normal.</p>
-      ${p.ia ? `<p>🧠 La IA aprobó este corto (confianza ${Math.round(p.ia.confianza * 100)}%): ${esc(p.ia.tesis)}</p>` : ""}</details>
+      ${p.ia ? (p.mitad_por_ia || p.ia.decision === "esperar"
+        ? `<p>🧠 La IA prefería esperar (confianza en el corto ${Math.round(p.ia.confianza * 100)}%): ${esc(p.ia.tesis)} Como sus frenos aún no demuestran que acierten, se abrió con la mitad del monto.</p>`
+        : `<p>🧠 La IA aprobó este corto (confianza ${Math.round(p.ia.confianza * 100)}%): ${esc(p.ia.tesis)}</p>`) : ""}</details>
   </div>`;
 }
 function bloqueSeguro(p, S, minimo, ahora, n) {
@@ -515,9 +518,20 @@ function esperando() {
     else if (rk.length) partes.push(`<div class="tarjeta"><b class="t">Corto: revisa a las ${hora} (en ${duracion(falta)})</b><p>Candidata: <b>${corto(rk[0])}</b> (momentum 21 días ${pct((T0.detalle[rk[0]] || {}).mom)}). Antes de abrir, la IA revisa noticias y X/Twitter y puede frenarlo.</p></div>`);
     else partes.push(`<div class="tarjeta"><b class="t">Corto: sin señal</b><p>Solo apuesta a la baja cuando BTC está en tendencia bajista. Revisa a las ${hora}.</p></div>`);
   }
+  partes.push(tarjetaCapital());
   return partes.join("");
 }
 
+function tarjetaCapital() {
+  const A = B.reasignar || {}, k = cuentas(), mov = (A.movimientos || []).slice(-1)[0];
+  const baja = (T0.detalle["BTC/USDT"] || {}).mom < 0 && !(T0.detalle["BTC/USDT"] || {}).sobre_sma;
+  if (!A.activo) return "";
+  if (A.permiso) return `<div class="tarjeta"><b class="t">Capital: se mueve solo al lado que puede operar</b>
+    <p>Con BTC a la baja todo el USDT va a Futuros (corto); con BTC al alza vuelve a Spot (largo). Spot ${clp(k.spot)} · Futuros ${clp(k.fut)}.${mov ? ` Último movimiento: ${mov.usdt.toFixed(2)} USDT a ${mov.hacia === "futuros" ? "Futuros" : "Spot"} (${fechaHora(mov.t)}).` : ""}</p></div>`;
+  const quieto = baja ? k.spot : 0;
+  return `<div class="tarjeta"><b class="t">Capital: ${quieto > 5 ? `${clp(quieto)} quietos en Spot` : "repartido mitad y mitad"}</b>
+    <p>${baja ? "Con BTC a la baja, el largo no puede comprar y su capital espera sin hacer nada. " : ""}El bot puede mover solo el USDT al lado que puede operar (Spot ↔ Futuros, dentro de tu cuenta) si activas <b>«Permits Universal Transfer»</b> en tu clave de API de Binance, sin tocar el bloqueo de retiros. En la historia eso rindió el doble, con caídas también del doble (ver Simulador).</p></div>`;
+}
 function chispa(cierres, color) {
   const lo = Math.min(...cierres), hi = Math.max(...cierres), W = 86, H = 28;
   const d = cierres.map((c, i) => (i ? "L" : "M") + (i / (cierres.length - 1) * W).toFixed(1) + "," + (H - 3 - (c - lo) / (hi - lo || 1) * (H - 6)).toFixed(1)).join("");
@@ -657,9 +671,10 @@ alMostrar.resultados = resultados;
 
 // ── Simulador ────────────────────────────────────────────────────────
 const SIM = (B.analisis_frecuencia || {}).diario;
-function simular(monto, wL) {
+function simular(monto, wL, todo) {
   const rl = SIM.largo, rc = SIM.corto, n = Math.min(rl.length, rc.length), t0 = new Date(SIM.desde + "T00:00:00Z");
-  const r = Array.from({ length: n }, (_, i) => wL * rl[i] + (1 - wL) * rc[i]);
+  // "todo": el capital entero va al lado activo (nunca operan a la vez: 1% de los días).
+  const r = Array.from({ length: n }, (_, i) => todo ? Math.max(-0.99, rl[i] + rc[i]) : wL * rl[i] + (1 - wL) * rc[i]);
   const porAnio = {}; let eq = 1, max = 1, caida = 0;
   r.forEach((x, i) => { const y = new Date(t0.getTime() + i * 864e5).getUTCFullYear(); porAnio[y] = (porAnio[y] ?? 1) * (1 + x);
     eq *= 1 + x; max = Math.max(max, eq); caida = Math.min(caida, eq / max - 1); });
@@ -673,11 +688,13 @@ function simular(monto, wL) {
 }
 function simulador() {
   if (!SIM) { $("sim-res").innerHTML = `<p class="tenue">Sin datos de la simulación histórica.</p>`; return; }
-  const monto = Math.max(0, Number($("sim-monto").value) || 0), wL = Number($("sim-rep").value) / 100;
-  guardar("sim-monto", monto); guardar("sim-rep", Math.round(wL * 100));
-  $("sim-rep-txt").innerHTML = `Reparto: <b>Largo ${Math.round(wL * 100)}%</b> · <b>Corto ${Math.round((1 - wL) * 100)}%</b>`;
+  const monto = Math.max(0, Number($("sim-monto").value) || 0), wL = Number($("sim-rep").value) / 100, todo = $("sim-todo").checked;
+  guardar("sim-monto", monto); guardar("sim-rep", Math.round(wL * 100)); guardar("sim-todo", todo ? "1" : "0");
+  $("sim-rep").disabled = todo;
+  $("sim-rep-txt").innerHTML = todo ? `Reparto: <b>todo al lado activo</b> (al largo con BTC al alza, al corto con BTC a la baja)`
+    : `Reparto: <b>Largo ${Math.round(wL * 100)}%</b> · <b>Corto ${Math.round((1 - wL) * 100)}%</b>`;
   document.querySelectorAll("#sim-chips .chip").forEach(c => c.setAttribute("aria-pressed", +c.dataset.m === monto));
-  const s = simular(monto, wL), M = v => pesosS(v * monto), diaMed = (Math.pow(1 + s.mediana, 1 / 365) - 1) * monto, mesMed = (Math.pow(1 + s.mediana, 1 / 12) - 1) * monto;
+  const s = simular(monto, wL, todo), M = v => pesosS(v * monto), diaMed = (Math.pow(1 + s.mediana, 1 / 365) - 1) * monto, mesMed = (Math.pow(1 + s.mediana, 1 / 12) - 1) * monto;
   const nG = Math.round(s.fG * 10), nP = Math.round(s.fP * 10), nQ = Math.max(0, 10 - nG - nP);
   $("sim-res").innerHTML = `<div class="tenue">En un año típico (la mediana de ${s.primero + 1}–${s.ultimo - 1})</div>
     <div class="titular ${tono(s.mediana)}">${M(s.mediana)} <span style="font-size:16px">(${pct(s.mediana, 0)})</span></div>
@@ -702,11 +719,12 @@ function simulador() {
 (function prepararSimulador() {
   const m = Number(leer("sim-monto")), w = leer("sim-rep");
   if (m > 0) $("sim-monto").value = m;
+  $("sim-todo").checked = leer("sim-todo") === "1" || !!(B.reasignar && B.reasignar.permiso);
   const k = cuentas();
   $("sim-rep").value = w != null ? w : Math.round(k.spot / (k.total || 1) * 10) * 10;
   $("sim-chips").innerHTML = [100000, 500000, 1000000, 5000000].map(v => `<button type="button" class="chip" data-m="${v}">${pesos(v)}</button>`).join("");
   $("sim-chips").onclick = ev => { const b = ev.target.closest("button"); if (b) { $("sim-monto").value = b.dataset.m; simulador(); } };
-  $("sim-monto").oninput = simulador; $("sim-rep").oninput = simulador;
+  $("sim-monto").oninput = simulador; $("sim-rep").oninput = simulador; $("sim-todo").onchange = simulador;
 })();
 alMostrar.simulador = simulador;
 
@@ -714,7 +732,8 @@ alMostrar.simulador = simulador;
 $("reglas").innerHTML = `<ul class="salidas" style="margin-top:0">
   <li><span style="color:var(--sube)">↑</span><span><b>Largo (cuenta Spot):</b> compra hasta 3 criptos en tendencia al alza, en partes iguales, solo si BTC también está al alza. Cada una lleva un stop a 3 veces su movimiento diario bajo el máximo, que solo sube, puesto en Binance. Vende si pierde la tendencia.</span></li>
   <li><span style="color:var(--corto)">↓</span><span><b>Corto (Futuros, sin apalancamiento):</b> una apuesta a la baja a la vez, en la cripto que más cae, solo si BTC está a la baja. Abre a las 21:00 (hora de Chile), nunca el mismo día en que cerró otra. Pierde como máximo 10% por operación; desde +5% el stop guarda la mitad de lo mejor.</span></li>
-  <li><span>🧠</span><span><b>IA (Claude Opus):</b> revisa cada apertura con noticias y X/Twitter y puede frenar un corto; en el largo, sin historial no puede vetar del todo (compra la mitad). No cambia stops ni usa más capital.</span></li>
+  <li><span>🧠</span><span><b>IA (Claude Opus):</b> revisa cada apertura con noticias y X/Twitter. Mientras no demuestre que sus frenos aciertan (8 medidos a 72 h), si quiere esperar se abre igual con la mitad, en el corto y en el largo. No cambia stops ni usa más capital.</span></li>
+  <li><span>💸</span><span><b>Capital:</b> si activas «Permits Universal Transfer» en la clave de API, el bot mueve el USDT al lado que puede operar (a Futuros con BTC a la baja, a Spot con BTC al alza). El dinero nunca sale de tu cuenta.</span></li>
   <li><span>🛡</span><span><b>Seguridad:</b> stops puestos en Binance (protegen aunque el servidor se apague); el corto se pausa si pierde 25% y el largo si pierde 30%; si el programa se cuelga, se reinicia solo.</span></li></ul>`;
 
 (function frecuencia() {
