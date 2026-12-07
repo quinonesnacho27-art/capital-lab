@@ -19,18 +19,24 @@
   <h1>Privacy Policy</h1>
   <p class="muted">Clipper Bot · Last updated: December 7, 2026</p>
 
-  <p>Clipper Bot is a personal tool run by a single operator to upload short clips to the operator's own YouTube channel. This policy explains what data it accesses and how that data is handled.</p>
+  <p>Clipper Bot is a personal tool run by a single operator to upload short clips to the operator's own YouTube channel and TikTok account. This policy explains what data it accesses and how that data is handled.</p>
 
   <h2>YouTube API Services</h2>
   <p>Clipper Bot uses YouTube API Services. By using it you are also bound by the
     <a href="https://www.youtube.com/t/terms">YouTube Terms of Service</a>, and Google's handling of data is described in the
     <a href="https://policies.google.com/privacy">Google Privacy Policy</a>.</p>
 
+  <h2>TikTok</h2>
+  <p>Clipper Bot uses the TikTok Content Posting API and Login Kit. Use of TikTok is subject to the
+    <a href="https://www.tiktok.com/legal/page/global/terms-of-service/en">TikTok Terms of Service</a> and the
+    <a href="https://www.tiktok.com/legal/page/row/privacy-policy/en">TikTok Privacy Policy</a>.</p>
+
   <h2>Data accessed</h2>
   <ul>
     <li><strong>OAuth scopes:</strong> <code>youtube.upload</code> (to upload videos to the operator's channel) and <code>youtube.readonly</code> (to read the channel's name and confirm which channel is connected).</li>
-    <li><strong>Channel information:</strong> the connected channel's ID and title.</li>
-    <li><strong>Uploaded video information:</strong> the IDs, titles, descriptions and scheduled publish times of the clips the tool itself uploads.</li>
+    <li><strong>TikTok scopes:</strong> <code>user.info.basic</code> (to confirm which account is connected), <code>video.upload</code> (to send clips to the account's inbox as drafts) and <code>video.publish</code> (to post clips to the operator's own account).</li>
+    <li><strong>Account information:</strong> the connected YouTube channel's ID and title, and the TikTok account's open ID and display name.</li>
+    <li><strong>Uploaded video information:</strong> the IDs, titles, descriptions, publish status and scheduled publish times of the clips the tool itself uploads.</li>
   </ul>
   <p>Clipper Bot does not access any other user's data, does not read comments, subscribers, viewing history or analytics, and does not collect data from viewers.</p>
 
@@ -44,7 +50,7 @@
   <h2>Retention and deletion</h2>
   <p>The local upload log is kept while the tool is in use. Deleting the tool's local data folder removes it, along with the stored OAuth token. Access can be revoked at any time from
     <a href="https://myaccount.google.com/permissions">Google Account › Third-party apps &amp; services</a>
-    (see also <a href="https://security.google.com/settings/security/permissions">Google security settings</a>). Revoking access stops all further uploads.</p>
+    (see also <a href="https://security.google.com/settings/security/permissions">Google security settings</a>). TikTok access can be removed in the TikTok app under Settings and privacy › Security › Apps and services. Revoking access stops all further uploads.</p>
 
   <h2>Cookies</h2>
   <p>Clipper Bot has no website accounts and sets no cookies. This page itself does not use cookies or tracking.</p>
