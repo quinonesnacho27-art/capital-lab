@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clipper Bot Privacy</title>
+<style>
+  :root { --bg:#fafaf8; --fg:#1d1d1f; --muted:#5f6368; --line:#e3e3e0; --accent:#c2410c; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#141414; --fg:#ececec; --muted:#a0a0a0; --line:#2c2c2c; --accent:#fb923c; } }
+  body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width:720px; margin:0 auto; padding:48px 16px 64px; }
+  h1 { font-size:2rem; margin:0 0 8px; } h2 { font-size:1.15rem; margin-top:32px; }
+  .muted { color:var(--muted); } a { color:var(--accent); }
+  nav { margin-top:40px; padding-top:16px; border-top:1px solid var(--line); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Privacy Policy</h1>
+  <p class="muted">Clipper Bot · Last updated: December 7, 2026</p>
+
+  <p>Clipper Bot is a personal tool run by a single operator to upload short clips to the operator's own YouTube channel. This policy explains what data it accesses and how that data is handled.</p>
+
+  <h2>YouTube API Services</h2>
+  <p>Clipper Bot uses YouTube API Services. By using it you are also bound by the
+    <a href="https://www.youtube.com/t/terms">YouTube Terms of Service</a>, and Google's handling of data is described in the
+    <a href="https://policies.google.com/privacy">Google Privacy Policy</a>.</p>
+
+  <h2>Data accessed</h2>
+  <ul>
+    <li><strong>OAuth scopes:</strong> <code>youtube.upload</code> (to upload videos to the operator's channel) and <code>youtube.readonly</code> (to read the channel's name and confirm which channel is connected).</li>
+    <li><strong>Channel information:</strong> the connected channel's ID and title.</li>
+    <li><strong>Uploaded video information:</strong> the IDs, titles, descriptions and scheduled publish times of the clips the tool itself uploads.</li>
+  </ul>
+  <p>Clipper Bot does not access any other user's data, does not read comments, subscribers, viewing history or analytics, and does not collect data from viewers.</p>
+
+  <h2>How data is used and stored</h2>
+  <ul>
+    <li>Data is used only to upload and schedule the operator's own clips and to keep a local record of what was published.</li>
+    <li>OAuth tokens and the upload log are stored only on the operator's own computer. Nothing is stored on external servers controlled by Clipper Bot.</li>
+    <li>Data is not sold, shared with, or disclosed to any third party, and is not used for advertising.</li>
+  </ul>
+
+  <h2>Retention and deletion</h2>
+  <p>The local upload log is kept while the tool is in use. Deleting the tool's local data folder removes it, along with the stored OAuth token. Access can be revoked at any time from
+    <a href="https://myaccount.google.com/permissions">Google Account › Third-party apps &amp; services</a>
+    (see also <a href="https://security.google.com/settings/security/permissions">Google security settings</a>). Revoking access stops all further uploads.</p>
+
+  <h2>Cookies</h2>
+  <p>Clipper Bot has no website accounts and sets no cookies. This page itself does not use cookies or tracking.</p>
+
+  <h2>Changes and contact</h2>
+  <p>If this policy changes, the date above will be updated. Questions can be sent through
+    <a href="https://github.com/quinonesnacho27-art">the operator's GitHub profile</a>.</p>
+
+  <nav><a href="index.html">Clipper Bot</a> · <a href="terms.html">Terms of Service</a></nav>
+</main>
+</body>
+</html>

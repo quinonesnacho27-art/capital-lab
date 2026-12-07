@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clipper Bot</title>
+<style>
+  :root { --bg:#fafaf8; --fg:#1d1d1f; --muted:#5f6368; --line:#e3e3e0; --accent:#c2410c; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#141414; --fg:#ececec; --muted:#a0a0a0; --line:#2c2c2c; --accent:#fb923c; } }
+  body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width:720px; margin:0 auto; padding:48px 16px 64px; }
+  h1 { font-size:2rem; margin:0 0 8px; } h2 { font-size:1.15rem; margin-top:32px; }
+  p, li { color:var(--fg); } .muted { color:var(--muted); }
+  a { color:var(--accent); } nav { margin-top:40px; padding-top:16px; border-top:1px solid var(--line); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Clipper Bot</h1>
+  <p class="muted">A personal, non-commercial tool used by a single creator to publish short clips to their own YouTube channel.</p>
+
+  <h2>What it does</h2>
+  <ul>
+    <li>Takes long-form livestream footage from clipping campaigns that grant the creator permission to clip it.</li>
+    <li>Cuts short vertical highlights, adds subtitles and any overlay the campaign requires.</li>
+    <li>Uploads those clips to the operator's own YouTube channel through the YouTube Data API, scheduled at set times.</li>
+  </ul>
+
+  <h2>Who can use it</h2>
+  <p>Only its operator. Clipper Bot is not offered to the public, has no user sign-up, and only ever accesses the YouTube channel of the person who runs it.</p>
+
+  <h2>Google and YouTube data</h2>
+  <p>Clipper Bot uses YouTube API Services. It requests permission to upload videos and to read basic information about the operator's own channel. Details are in the <a href="privacy.html">Privacy Policy</a>; use of the tool is also subject to the <a href="terms.html">Terms of Service</a>.</p>
+
+  <nav>
+    <a href="privacy.html">Privacy Policy</a> · <a href="terms.html">Terms of Service</a> ·
+    <a href="https://github.com/quinonesnacho27-art">Contact (GitHub)</a>
+  </nav>
+</main>
+</body>
+</html>
