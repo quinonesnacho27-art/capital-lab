@@ -1,5 +1,5 @@
 window.DATOS = {
- "generado": "2026-12-01 00:27 UTC",
+ "generado": "2026-12-08 00:51 UTC",
  "parametros": {
   "monto_clp": 4000000,
   "perdida_max_aceptable": -0.15,
@@ -45,29 +45,29 @@ window.DATOS = {
    "horizontes": {
     "12": {
      "p10_clp": 4033584,
-     "p50_clp": 4257224,
-     "p90_clp": 4496038,
+     "p50_clp": 4256764,
+     "p90_clp": 4495383,
      "p10_pct": 0.0084,
-     "p50_pct": 0.0643,
-     "p90_pct": 0.124,
+     "p50_pct": 0.0642,
+     "p90_pct": 0.1238,
      "prob_perdida": 0.0692
     },
     "36": {
-     "p10_clp": 4413888,
-     "p50_clp": 4835141,
-     "p90_clp": 5290499,
-     "p10_pct": 0.1035,
-     "p50_pct": 0.2088,
-     "p90_pct": 0.3226,
+     "p10_clp": 4413648,
+     "p50_clp": 4833230,
+     "p90_clp": 5288453,
+     "p10_pct": 0.1034,
+     "p50_pct": 0.2083,
+     "p90_pct": 0.3221,
      "prob_perdida": 0.0062
     },
     "60": {
-     "p10_clp": 4879668,
-     "p50_clp": 5478373,
-     "p90_clp": 6156635,
-     "p10_pct": 0.2199,
-     "p50_pct": 0.3696,
-     "p90_pct": 0.5392,
+     "p10_clp": 4878355,
+     "p50_clp": 5474458,
+     "p90_clp": 6147452,
+     "p10_pct": 0.2196,
+     "p50_pct": 0.3686,
+     "p90_pct": 0.5369,
      "prob_perdida": 0.0004
     }
    },
@@ -93,29 +93,29 @@ window.DATOS = {
    "horizontes": {
     "12": {
      "p10_clp": 4038509,
-     "p50_clp": 4498863,
-     "p90_clp": 4985718,
+     "p50_clp": 4497023,
+     "p90_clp": 4985381,
      "p10_pct": 0.0096,
-     "p50_pct": 0.1247,
-     "p90_pct": 0.2464,
+     "p50_pct": 0.1243,
+     "p90_pct": 0.2463,
      "prob_perdida": 0.08
     },
     "36": {
-     "p10_clp": 4729726,
-     "p50_clp": 5659461,
-     "p90_clp": 6741677,
-     "p10_pct": 0.1824,
-     "p50_pct": 0.4149,
-     "p90_pct": 0.6854,
+     "p10_clp": 4728494,
+     "p50_clp": 5654012,
+     "p90_clp": 6735237,
+     "p10_pct": 0.1821,
+     "p50_pct": 0.4135,
+     "p90_pct": 0.6838,
      "prob_perdida": 0.0074
     },
     "60": {
-     "p10_clp": 5633069,
-     "p50_clp": 7133176,
-     "p90_clp": 8923373,
-     "p10_pct": 0.4083,
-     "p50_pct": 0.7833,
-     "p90_pct": 1.2308,
+     "p10_clp": 5631500,
+     "p50_clp": 7117106,
+     "p90_clp": 8909918,
+     "p10_pct": 0.4079,
+     "p50_pct": 0.7793,
+     "p90_pct": 1.2275,
      "prob_perdida": 0.001
     }
    },
@@ -140,30 +140,30 @@ window.DATOS = {
    },
    "horizontes": {
     "12": {
-     "p10_clp": 4140380,
-     "p50_clp": 4894905,
-     "p90_clp": 5787613,
-     "p10_pct": 0.0351,
+     "p10_clp": 4138678,
+     "p50_clp": 4894697,
+     "p90_clp": 5787612,
+     "p10_pct": 0.0347,
      "p50_pct": 0.2237,
      "p90_pct": 0.4469,
-     "prob_perdida": 0.0598
+     "prob_perdida": 0.06
     },
     "36": {
-     "p10_clp": 5507356,
-     "p50_clp": 7344042,
-     "p90_clp": 9783080,
-     "p10_pct": 0.3768,
-     "p50_pct": 0.836,
-     "p90_pct": 1.4458,
-     "prob_perdida": 0.0022
+     "p10_clp": 5506618,
+     "p50_clp": 7340299,
+     "p90_clp": 9780770,
+     "p10_pct": 0.3767,
+     "p50_pct": 0.8351,
+     "p90_pct": 1.4452,
+     "prob_perdida": 0.0024
     },
     "60": {
-     "p10_clp": 7637391,
-     "p50_clp": 11011313,
-     "p90_clp": 15916423,
-     "p10_pct": 0.9093,
-     "p50_pct": 1.7528,
-     "p90_pct": 2.9791,
+     "p10_clp": 7634048,
+     "p50_clp": 11001416,
+     "p90_clp": 15914737,
+     "p10_pct": 0.9085,
+     "p50_pct": 1.7504,
+     "p90_pct": 2.9787,
      "prob_perdida": 0.0004
     }
    },
@@ -191,15 +191,15 @@ window.DATOS = {
     "por_mezcla": [
      {
       "mezcla": "Conservadora",
-      "costo_clp": 296203
+      "costo_clp": 293803
      },
      {
       "mezcla": "Moderada",
-      "costo_clp": 1289083
+      "costo_clp": 1279483
      },
      {
       "mezcla": "Agresiva",
-      "costo_clp": 3615883
+      "costo_clp": 3610123
      }
     ]
    },
@@ -209,15 +209,15 @@ window.DATOS = {
     "por_mezcla": [
      {
       "mezcla": "Conservadora",
-      "costo_clp": 493672
+      "costo_clp": 489672
      },
      {
       "mezcla": "Moderada",
-      "costo_clp": 2148472
+      "costo_clp": 2132472
      },
      {
       "mezcla": "Agresiva",
-      "costo_clp": 6026472
+      "costo_clp": 6016872
      }
     ]
    }
@@ -235,8 +235,8 @@ window.DATOS = {
    },
    {
     "mezcla": "Agresiva",
-    "p10_12m_clp": 4140380,
-    "p10_12m_pct": 0.0351
+    "p10_12m_clp": 4138678,
+    "p10_12m_pct": 0.0347
    }
   ]
  },
