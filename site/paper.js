@@ -1,5 +1,5 @@
 window.PAPER = {
- "generado": "2026-12-15 16:08 UTC",
+ "generado": "2026-12-16 09:55 UTC",
  "inicio": {
   "fecha_inicio": "2026-08-04",
   "monto_real_maximo_clp": 200000,
@@ -389,10 +389,6 @@ window.PAPER = {
    {
     "fecha": "2026-12-14",
     "equity_clp": 973559
-   },
-   {
-    "fecha": "2026-12-15",
-    "equity_clp": 975334
    }
   ],
   "trades": [
@@ -549,13 +545,13 @@ window.PAPER = {
    }
   ],
   "metricas": {
-   "sesiones": 94,
+   "sesiones": 93,
    "n_trades": 10,
-   "sharpe": -1.05,
+   "sharpe": -1.1,
    "max_drawdown": -0.0634,
    "win_rate": 0.2,
-   "retorno_total": -0.0247,
-   "resultado_clp": -24666
+   "retorno_total": -0.0264,
+   "resultado_clp": -26441
   },
   "buy_hold": [
    {
@@ -929,16 +925,12 @@ window.PAPER = {
    {
     "fecha": "2026-12-14",
     "equity_clp": 988877
-   },
-   {
-    "fecha": "2026-12-15",
-    "equity_clp": 996533
    }
   ]
  },
  "backtest": {
-  "desde": "2024-12-15",
-  "hasta": "2026-12-15",
+  "desde": "2024-12-16",
+  "hasta": "2026-12-16",
   "equity": [
    {
     "fecha": "2024-12-16",
@@ -1134,43 +1126,43 @@ window.PAPER = {
    },
    {
     "fecha": "2025-02-27",
-    "equity_clp": 864745
+    "equity_clp": 864746
    },
    {
     "fecha": "2025-02-28",
-    "equity_clp": 864745
+    "equity_clp": 864746
    },
    {
     "fecha": "2025-03-03",
-    "equity_clp": 864745
+    "equity_clp": 864746
    },
    {
     "fecha": "2025-03-04",
-    "equity_clp": 864745
+    "equity_clp": 864746
    },
    {
     "fecha": "2025-03-05",
-    "equity_clp": 864745
+    "equity_clp": 864746
    },
    {
     "fecha": "2025-03-06",
-    "equity_clp": 864745
+    "equity_clp": 864746
    },
    {
     "fecha": "2025-03-07",
-    "equity_clp": 864745
+    "equity_clp": 864746
    },
    {
     "fecha": "2025-03-10",
-    "equity_clp": 864745
+    "equity_clp": 864746
    },
    {
     "fecha": "2025-03-11",
-    "equity_clp": 864745
+    "equity_clp": 864746
    },
    {
     "fecha": "2025-03-12",
-    "equity_clp": 864745
+    "equity_clp": 864746
    },
    {
     "fecha": "2025-03-13",
@@ -1390,7 +1382,7 @@ window.PAPER = {
    },
    {
     "fecha": "2025-05-30",
-    "equity_clp": 840396
+    "equity_clp": 840397
    },
    {
     "fecha": "2025-06-02",
@@ -1522,7 +1514,7 @@ window.PAPER = {
    },
    {
     "fecha": "2025-07-18",
-    "equity_clp": 947002
+    "equity_clp": 947003
    },
    {
     "fecha": "2025-07-21",
@@ -1542,7 +1534,7 @@ window.PAPER = {
    },
    {
     "fecha": "2025-07-25",
-    "equity_clp": 938431
+    "equity_clp": 938432
    },
    {
     "fecha": "2025-07-28",
@@ -1698,7 +1690,7 @@ window.PAPER = {
    },
    {
     "fecha": "2025-09-19",
-    "equity_clp": 978228
+    "equity_clp": 978229
    },
    {
     "fecha": "2025-09-22",
@@ -1766,7 +1758,7 @@ window.PAPER = {
    },
    {
     "fecha": "2025-10-14",
-    "equity_clp": 971000
+    "equity_clp": 971001
    },
    {
     "fecha": "2025-10-15",
@@ -1802,7 +1794,7 @@ window.PAPER = {
    },
    {
     "fecha": "2025-10-27",
-    "equity_clp": 980350
+    "equity_clp": 980351
    },
    {
     "fecha": "2025-10-28",
@@ -1826,7 +1818,7 @@ window.PAPER = {
    },
    {
     "fecha": "2025-11-04",
-    "equity_clp": 971171
+    "equity_clp": 971172
    },
    {
     "fecha": "2025-11-05",
@@ -1850,7 +1842,7 @@ window.PAPER = {
    },
    {
     "fecha": "2025-11-12",
-    "equity_clp": 969548
+    "equity_clp": 969549
    },
    {
     "fecha": "2025-11-13",
@@ -1894,7 +1886,7 @@ window.PAPER = {
    },
    {
     "fecha": "2025-11-28",
-    "equity_clp": 963542
+    "equity_clp": 963543
    },
    {
     "fecha": "2025-12-01",
@@ -2002,7 +1994,7 @@ window.PAPER = {
    },
    {
     "fecha": "2026-01-08",
-    "equity_clp": 948309
+    "equity_clp": 948310
    },
    {
     "fecha": "2026-01-09",
@@ -2010,7 +2002,7 @@ window.PAPER = {
    },
    {
     "fecha": "2026-01-12",
-    "equity_clp": 958111
+    "equity_clp": 958112
    },
    {
     "fecha": "2026-01-13",
@@ -2038,11 +2030,11 @@ window.PAPER = {
    },
    {
     "fecha": "2026-01-22",
-    "equity_clp": 928843
+    "equity_clp": 928844
    },
    {
     "fecha": "2026-01-23",
-    "equity_clp": 924202
+    "equity_clp": 924203
    },
    {
     "fecha": "2026-01-26",
@@ -2050,7 +2042,7 @@ window.PAPER = {
    },
    {
     "fecha": "2026-01-27",
-    "equity_clp": 928856
+    "equity_clp": 928857
    },
    {
     "fecha": "2026-01-28",
@@ -2090,7 +2082,7 @@ window.PAPER = {
    },
    {
     "fecha": "2026-02-10",
-    "equity_clp": 895195
+    "equity_clp": 895196
    },
    {
     "fecha": "2026-02-11",
@@ -2110,7 +2102,7 @@ window.PAPER = {
    },
    {
     "fecha": "2026-02-18",
-    "equity_clp": 898963
+    "equity_clp": 898964
    },
    {
     "fecha": "2026-02-19",
@@ -2118,7 +2110,7 @@ window.PAPER = {
    },
    {
     "fecha": "2026-02-20",
-    "equity_clp": 900066
+    "equity_clp": 900067
    },
    {
     "fecha": "2026-02-23",
@@ -2146,11 +2138,11 @@ window.PAPER = {
    },
    {
     "fecha": "2026-03-03",
-    "equity_clp": 889444
+    "equity_clp": 889445
    },
    {
     "fecha": "2026-03-04",
-    "equity_clp": 891865
+    "equity_clp": 891866
    },
    {
     "fecha": "2026-03-05",
@@ -2234,7 +2226,7 @@ window.PAPER = {
    },
    {
     "fecha": "2026-04-02",
-    "equity_clp": 888420
+    "equity_clp": 888421
    },
    {
     "fecha": "2026-04-06",
@@ -2250,7 +2242,7 @@ window.PAPER = {
    },
    {
     "fecha": "2026-04-09",
-    "equity_clp": 908201
+    "equity_clp": 908202
    },
    {
     "fecha": "2026-04-10",
@@ -2286,7 +2278,7 @@ window.PAPER = {
    },
    {
     "fecha": "2026-04-22",
-    "equity_clp": 965965
+    "equity_clp": 965966
    },
    {
     "fecha": "2026-04-23",
@@ -2306,7 +2298,7 @@ window.PAPER = {
    },
    {
     "fecha": "2026-04-29",
-    "equity_clp": 977183
+    "equity_clp": 977184
    },
    {
     "fecha": "2026-04-30",
@@ -2322,7 +2314,7 @@ window.PAPER = {
    },
    {
     "fecha": "2026-05-05",
-    "equity_clp": 1033577
+    "equity_clp": 1033578
    },
    {
     "fecha": "2026-05-06",
@@ -2354,7 +2346,7 @@ window.PAPER = {
    },
    {
     "fecha": "2026-05-15",
-    "equity_clp": 1051645
+    "equity_clp": 1051646
    },
    {
     "fecha": "2026-05-18",
@@ -2362,7 +2354,7 @@ window.PAPER = {
    },
    {
     "fecha": "2026-05-19",
-    "equity_clp": 1046361
+    "equity_clp": 1046362
    },
    {
     "fecha": "2026-05-20",
@@ -2378,7 +2370,7 @@ window.PAPER = {
    },
    {
     "fecha": "2026-05-26",
-    "equity_clp": 1099135
+    "equity_clp": 1099136
    },
    {
     "fecha": "2026-05-27",
@@ -2390,11 +2382,11 @@ window.PAPER = {
    },
    {
     "fecha": "2026-05-29",
-    "equity_clp": 1100546
+    "equity_clp": 1100547
    },
    {
     "fecha": "2026-06-01",
-    "equity_clp": 1104301
+    "equity_clp": 1104302
    },
    {
     "fecha": "2026-06-02",
@@ -2438,11 +2430,11 @@ window.PAPER = {
    },
    {
     "fecha": "2026-06-16",
-    "equity_clp": 1090604
+    "equity_clp": 1090605
    },
    {
     "fecha": "2026-06-17",
-    "equity_clp": 1082577
+    "equity_clp": 1082578
    },
    {
     "fecha": "2026-06-18",
@@ -2470,15 +2462,15 @@ window.PAPER = {
    },
    {
     "fecha": "2026-06-29",
-    "equity_clp": 1123777
+    "equity_clp": 1123778
    },
    {
     "fecha": "2026-06-30",
-    "equity_clp": 1141480
+    "equity_clp": 1141481
    },
    {
     "fecha": "2026-07-01",
-    "equity_clp": 1120210
+    "equity_clp": 1120211
    },
    {
     "fecha": "2026-07-02",
@@ -2574,7 +2566,7 @@ window.PAPER = {
    },
    {
     "fecha": "2026-08-05",
-    "equity_clp": 1099890
+    "equity_clp": 1099891
    },
    {
     "fecha": "2026-08-06",
@@ -2610,7 +2602,7 @@ window.PAPER = {
    },
    {
     "fecha": "2026-08-18",
-    "equity_clp": 1093456
+    "equity_clp": 1093457
    },
    {
     "fecha": "2026-08-19",
@@ -2646,7 +2638,7 @@ window.PAPER = {
    },
    {
     "fecha": "2026-08-31",
-    "equity_clp": 1100578
+    "equity_clp": 1100579
    },
    {
     "fecha": "2026-09-01",
@@ -2662,7 +2654,7 @@ window.PAPER = {
    },
    {
     "fecha": "2026-09-04",
-    "equity_clp": 1102057
+    "equity_clp": 1102058
    },
    {
     "fecha": "2026-09-08",
@@ -2722,7 +2714,7 @@ window.PAPER = {
    },
    {
     "fecha": "2026-09-28",
-    "equity_clp": 1115618
+    "equity_clp": 1115619
    },
    {
     "fecha": "2026-09-29",
@@ -2746,7 +2738,7 @@ window.PAPER = {
    },
    {
     "fecha": "2026-10-06",
-    "equity_clp": 1146742
+    "equity_clp": 1146743
    },
    {
     "fecha": "2026-10-07",
@@ -2754,7 +2746,7 @@ window.PAPER = {
    },
    {
     "fecha": "2026-10-08",
-    "equity_clp": 1131684
+    "equity_clp": 1131685
    },
    {
     "fecha": "2026-10-09",
@@ -2806,11 +2798,11 @@ window.PAPER = {
    },
    {
     "fecha": "2026-10-27",
-    "equity_clp": 1111794
+    "equity_clp": 1111795
    },
    {
     "fecha": "2026-10-28",
-    "equity_clp": 1112648
+    "equity_clp": 1112649
    },
    {
     "fecha": "2026-10-29",
@@ -2842,7 +2834,7 @@ window.PAPER = {
    },
    {
     "fecha": "2026-11-09",
-    "equity_clp": 1101603
+    "equity_clp": 1101604
    },
    {
     "fecha": "2026-11-10",
@@ -2886,7 +2878,7 @@ window.PAPER = {
    },
    {
     "fecha": "2026-11-24",
-    "equity_clp": 1096861
+    "equity_clp": 1096862
    },
    {
     "fecha": "2026-11-25",
@@ -2902,7 +2894,7 @@ window.PAPER = {
    },
    {
     "fecha": "2026-12-01",
-    "equity_clp": 1099360
+    "equity_clp": 1099361
    },
    {
     "fecha": "2026-12-02",
@@ -2922,7 +2914,7 @@ window.PAPER = {
    },
    {
     "fecha": "2026-12-08",
-    "equity_clp": 1092717
+    "equity_clp": 1092718
    },
    {
     "fecha": "2026-12-09",
@@ -2939,10 +2931,6 @@ window.PAPER = {
    {
     "fecha": "2026-12-14",
     "equity_clp": 1079216
-   },
-   {
-    "fecha": "2026-12-15",
-    "equity_clp": 1081008
    }
   ],
   "trades": [
@@ -2956,7 +2944,7 @@ window.PAPER = {
     "precio_entrada_usd": 532.78,
     "precio_salida_usd": 520.25,
     "riesgo_clp": 10000,
-    "invertido_clp": 425372,
+    "invertido_clp": 425374,
     "resultado_clp": -2750,
     "resultado_pct": -0.0065
    },
@@ -3068,7 +3056,7 @@ window.PAPER = {
     "precio_entrada_usd": 599.71,
     "precio_salida_usd": 587.81,
     "riesgo_clp": 9060,
-    "invertido_clp": 235286,
+    "invertido_clp": 235285,
     "resultado_clp": -8673,
     "resultado_pct": -0.0369
    },
@@ -3163,7 +3151,7 @@ window.PAPER = {
     "fecha_salida": "2025-08-01",
     "razon_entrada": "Cierre sobre el máximo de 20 días (ruptura)",
     "razon_salida": "Cierre bajo el mínimo de 10 días",
-    "precio_entrada_usd": 478.33,
+    "precio_entrada_usd": 478.34,
     "precio_salida_usd": 550.65,
     "riesgo_clp": 8221,
     "invertido_clp": 133673,
@@ -3363,7 +3351,7 @@ window.PAPER = {
     "precio_salida_usd": 681.06,
     "riesgo_clp": 8469,
     "invertido_clp": 217366,
-    "resultado_clp": 20545,
+    "resultado_clp": 20544,
     "resultado_pct": 0.0945
    },
    {
@@ -3530,7 +3518,7 @@ window.PAPER = {
     "precio_entrada_usd": 741.47,
     "precio_salida_usd": 728.95,
     "riesgo_clp": 10000,
-    "invertido_clp": 204774,
+    "invertido_clp": 204775,
     "resultado_clp": 1160,
     "resultado_pct": 0.0057
    },
@@ -3617,13 +3605,13 @@ window.PAPER = {
    }
   ],
   "metricas": {
-   "sesiones": 501,
+   "sesiones": 500,
    "n_trades": 47,
    "sharpe": 0.05,
    "max_drawdown": -0.1913,
    "win_rate": 0.3191,
-   "retorno_total": 0.081,
-   "resultado_clp": 81008
+   "retorno_total": 0.0792,
+   "resultado_clp": 79216
   },
   "buy_hold": [
    {
@@ -3644,7 +3632,7 @@ window.PAPER = {
    },
    {
     "fecha": "2024-12-20",
-    "equity_clp": 1003719
+    "equity_clp": 1003720
    },
    {
     "fecha": "2024-12-23",
@@ -3800,7 +3788,7 @@ window.PAPER = {
    },
    {
     "fecha": "2025-02-20",
-    "equity_clp": 994138
+    "equity_clp": 994137
    },
    {
     "fecha": "2025-02-21",
@@ -3884,7 +3872,7 @@ window.PAPER = {
    },
    {
     "fecha": "2025-03-21",
-    "equity_clp": 897867
+    "equity_clp": 897868
    },
    {
     "fecha": "2025-03-24",
@@ -4036,7 +4024,7 @@ window.PAPER = {
    },
    {
     "fecha": "2025-05-15",
-    "equity_clp": 954410
+    "equity_clp": 954411
    },
    {
     "fecha": "2025-05-16",
@@ -4052,7 +4040,7 @@ window.PAPER = {
    },
    {
     "fecha": "2025-05-21",
-    "equity_clp": 943778
+    "equity_clp": 943779
    },
    {
     "fecha": "2025-05-22",
@@ -4092,7 +4080,7 @@ window.PAPER = {
    },
    {
     "fecha": "2025-06-05",
-    "equity_clp": 955458
+    "equity_clp": 955459
    },
    {
     "fecha": "2025-06-06",
@@ -4200,7 +4188,7 @@ window.PAPER = {
    },
    {
     "fecha": "2025-07-16",
-    "equity_clp": 1040049
+    "equity_clp": 1040050
    },
    {
     "fecha": "2025-07-17",
@@ -4236,7 +4224,7 @@ window.PAPER = {
    },
    {
     "fecha": "2025-07-29",
-    "equity_clp": 1049379
+    "equity_clp": 1049380
    },
    {
     "fecha": "2025-07-30",
@@ -4260,7 +4248,7 @@ window.PAPER = {
    },
    {
     "fecha": "2025-08-06",
-    "equity_clp": 1053778
+    "equity_clp": 1053777
    },
    {
     "fecha": "2025-08-07",
@@ -4392,7 +4380,7 @@ window.PAPER = {
    },
    {
     "fecha": "2025-09-23",
-    "equity_clp": 1095412
+    "equity_clp": 1095413
    },
    {
     "fecha": "2025-09-24",
@@ -4500,7 +4488,7 @@ window.PAPER = {
    },
    {
     "fecha": "2025-10-30",
-    "equity_clp": 1104913
+    "equity_clp": 1104912
    },
    {
     "fecha": "2025-10-31",
@@ -5625,10 +5613,6 @@ window.PAPER = {
    {
     "fecha": "2026-12-14",
     "equity_clp": 1228888
-   },
-   {
-    "fecha": "2026-12-15",
-    "equity_clp": 1238401
    }
   ]
  },
@@ -5640,7 +5624,7 @@ window.PAPER = {
     "cumple": false
    },
    "sharpe": {
-    "valor": -1.05,
+    "valor": -1.1,
     "umbral": 1.0,
     "cumple": false
    },
