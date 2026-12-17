@@ -53,9 +53,9 @@
    "fecha_entrada": "2026-10-01",
    "fecha_salida": "2026-10-12",
    "razon_entrada": "Cierre sobre el máximo de 20 días (ruptura)",
-   "razon_salida": "Stop loss tocado en 181.16 USD",
-   "precio_entrada_usd": 192.11,
-   "precio_salida_usd": 181.16,
+   "razon_salida": "Stop loss tocado en 180.88 USD",
+   "precio_entrada_usd": 191.82,
+   "precio_salida_usd": 180.88,
    "riesgo_clp": 10000,
    "invertido_clp": 175376,
    "resultado_clp": -9417,
@@ -123,9 +123,9 @@
    "fecha_entrada": "2026-11-06",
    "fecha_salida": "2026-11-25",
    "razon_entrada": "RSI14 recuperó el nivel 30 desde sobreventa",
-   "razon_salida": "Stop loss tocado en 120.40 USD",
-   "precio_entrada_usd": 136.53,
-   "precio_salida_usd": 120.4,
+   "razon_salida": "Stop loss tocado en 120.22 USD",
+   "precio_entrada_usd": 136.32,
+   "precio_salida_usd": 120.22,
    "riesgo_clp": 9891,
    "invertido_clp": 83745,
    "resultado_clp": -5746,
@@ -144,26 +144,30 @@
    "invertido_clp": 153948,
    "resultado_clp": -3745,
    "resultado_pct": -0.0243
-  }
- ],
- "posiciones_abiertas": [
+  },
   {
    "ticker": "SPY",
    "estrategia": "Rebote RSI 30/70",
    "fecha_entrada": "2026-11-23",
+   "fecha_salida": "2026-12-15",
    "razon_entrada": "RSI14 recuperó el nivel 30 desde sobreventa",
+   "razon_salida": "Stop loss tocado en 691.59 USD",
    "precio_entrada_usd": 722.29,
-   "stop_usd": 691.59,
-   "invertido_clp": 233001
+   "precio_salida_usd": 691.59,
+   "riesgo_clp": 9902,
+   "invertido_clp": 233001,
+   "resultado_clp": -524,
+   "resultado_pct": -0.0022
   }
  ],
+ "posiciones_abiertas": [],
  "metricas": {
-  "sesiones": 93,
-  "n_trades": 10,
-  "sharpe": -1.1,
+  "sesiones": 95,
+  "n_trades": 11,
+  "sharpe": -1.01,
   "max_drawdown": -0.0634,
-  "win_rate": 0.2,
-  "retorno_total": -0.0264,
-  "resultado_clp": -26441
+  "win_rate": 0.1818,
+  "retorno_total": -0.0232,
+  "resultado_clp": -23156
  }
 }
