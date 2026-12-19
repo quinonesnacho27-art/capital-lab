@@ -160,9 +160,19 @@
    "resultado_pct": -0.0022
   }
  ],
- "posiciones_abiertas": [],
+ "posiciones_abiertas": [
+  {
+   "ticker": "SOXX",
+   "estrategia": "Ruptura 20 días",
+   "fecha_entrada": "2026-12-17",
+   "razon_entrada": "Cierre sobre el máximo de 20 días (ruptura)",
+   "precio_entrada_usd": 148.78,
+   "stop_usd": 132.02,
+   "invertido_clp": 86690
+  }
+ ],
  "metricas": {
-  "sesiones": 95,
+  "sesiones": 96,
   "n_trades": 11,
   "sharpe": -1.01,
   "max_drawdown": -0.0634,
