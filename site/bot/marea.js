@@ -47,7 +47,7 @@ const redondo = v => { if (v <= 0) return 1; const p = Math.pow(10, Math.floor(M
 const ancho = el => Math.max(280, el.clientWidth || 340);
 
 // ── Datos ────────────────────────────────────────────────────────────
-let R = B.corto_real && B.corto_real.activo ? B.corto_real : null;
+let R = B.corto_real && B.corto_real.activo ? B.corto_real : null, BO = B.bolsa || null;     // BO: acciones y oro
 const T0 = B.tendencia || { detalle: {}, ranking: [] }, SIMB = Object.keys(B.velas), BTC = "BTC/USDT";
 let TIT = { lista: B.titulares || [], ts: null }, IA_OK = B.ia.conectada, TS_VIVO = B.generado_ts;
 async function traer(url) { const r = await fetch(url, { cache: "no-store" }); if (!r.ok) throw new Error(r.status); return r.json(); }
@@ -57,6 +57,7 @@ async function traerVivoBot() {     // posiciones y titulares, publicados cada 1
     TIT = { lista: v.titulares || [], ts: v.titulares_ts };
     if (v.generado_ts >= B.generado_ts - 5) {
       TS_VIVO = v.generado_ts; IA_OK = v.ia_conectada; B.posiciones = v.posiciones; B.capital.en_usdt = v.en_usdt;
+      if (v.bolsa) BO = v.bolsa;
       if (R && v.corto) Object.keys(v.corto).forEach(k => { if (v.corto[k] !== undefined) R[k] = v.corto[k]; });
     }
     avisos(); pintarHoy(); titulares();
@@ -67,12 +68,12 @@ const VIVO = { spot: {}, c24: {}, fut: {}, fin: {}, t: 0, error: false };
 const px = s => VIVO.spot[s] ?? B.precios[s];
 const pxF = s => VIVO.fut[s] ?? px(s);
 async function preciosEnVivo() {
-  const lista = encodeURIComponent(JSON.stringify(SIMB.map(s => s.replace("/", ""))));
+  const pide = [...SIMB, ...(BO ? BO.activos.map(a => a.simbolo) : [])], lista = encodeURIComponent(JSON.stringify(pide.map(s => s.replace("/", ""))));
   try {
     let d;
     try { d = await traer(`https://api.binance.com/api/v3/ticker/24hr?type=MINI&symbols=${lista}`); }
     catch (e) { d = await traer(`https://data-api.binance.vision/api/v3/ticker/24hr?type=MINI&symbols=${lista}`); }
-    d.forEach(x => { const s = SIMB.find(q => q.replace("/", "") === x.symbol); if (s) { VIVO.spot[s] = +x.lastPrice; VIVO.c24[s] = +x.lastPrice / +x.openPrice - 1; } });
+    d.forEach(x => { const s = pide.find(q => q.replace("/", "") === x.symbol); if (s) { VIVO.spot[s] = +x.lastPrice; VIVO.c24[s] = +x.lastPrice / +x.openPrice - 1; } });
     const p = R && R.pos;
     if (p) try { const f = await traer(`https://fapi.binance.com/fapi/v1/premiumIndex?symbol=${p.simbolo.replace("/", "")}`);
       VIVO.fut[p.simbolo] = +f.markPrice; VIVO.fin[p.simbolo] = { tasa: +f.lastFundingRate, proximo: +f.nextFundingTime }; } catch (e) {}
@@ -91,8 +92,9 @@ function avisos() {
   if (atraso() > 2.5) a.push(`<b>El bot no envía datos hace ${Math.round(atraso())} horas.</b> Puede estar detenido o sin internet. Los precios sí están en vivo y los stops siguen puestos en Binance.`);
   if (B.pausado) a.push("<b>El largo está en pausa:</b> no abre posiciones nuevas.");
   if (R && R.pausado) a.push(`<b>El corto está en pausa:</b> perdió ${pctN((B.limites || {}).perdida_max || 0.25, 0)} desde su inicio y no abre más.`);
+  if (BO && BO.pausado) a.push("<b>Acciones y oro en pausa:</b> llegaron a su límite de pérdida y no compran más.");
   if (B.ia.activa && !IA_OK) { const d = B.ia.vencida_desde ? Math.floor((Date.now() / 1000 - B.ia.vencida_desde) / 86400) : 0;
-    a.push(`<b>La IA está desconectada${d > 0 ? ` hace ${d} ${d === 1 ? "día" : "días"}` : ""}.</b> El bot sigue operando con sus reglas. Para reconectarla hay que iniciar sesión de Claude en el servidor («claude auth login»).`); }
+    a.push(`<b>La IA está desconectada${d > 0 ? ` hace ${d} ${d === 1 ? "día" : "días"}` : ""}.</b> El bot sigue operando con sus reglas. Para reconectarla, en el PC: doble clic en RECONECTAR_IA.bat (carpeta bot-trading), elige tu cuenta y autoriza.`); }
   (B.noticias.alertas || []).forEach(x => a.push(`<b>Noticia de alto impacto</b> (${esc(x.fuente)}): ${esc(x.titulo)}. Compras nuevas bloqueadas por unas horas.`));
   $("avisos").innerHTML = a.map(x => `<div class="aviso">${x}</div>`).join("");
 }
@@ -104,12 +106,13 @@ function cuentas() {
   const hay = R && R.capital != null, p = hay && R.pos;
   const fut = hay ? R.capital + (p ? p.cantidad * ((p.precio || p.entrada) - pxF(p.simbolo)) : 0) : 0;
   const apS = C.aportado_usdt ?? C.inicial_usdt, apF = hay ? R.aportado : 0, gL = spot - apS, gC = hay ? fut - apF : 0;
-  return { largo, spot, fut, total: spot + fut, gL, gC, gan: gL + gC, base: apS + apF };
+  const acc = BO ? BO.pos.map(q => ({ ...q, ahora: VIVO.spot[q.simbolo] ?? q.precio })) : [], bol = BO ? BO.efectivo + acc.reduce((a, q) => a + q.cantidad * q.ahora, 0) : 0, apB = BO ? BO.aportado : 0, gB = bol - apB;
+  return { largo, acc, spot, fut, bol, total: spot + fut + bol, gL, gC, gB, gan: gL + gC + gB, base: apS + apF + apB };
 }
 const PYG = B.pyg || { largo: [], corto: [] };
 const valorEn = (serie, t) => { let v = null; for (const [ts, x] of serie || []) { if (ts <= t) v = x; else break; } return v; };
 const medianoche = (d = new Date()) => { const x = new Date(d); x.setHours(0, 0, 0, 0); return x.getTime() / 1000; };
-const gananciaEn = t => (valorEn(PYG.largo, t) ?? 0) + (valorEn(PYG.corto, t) ?? 0);
+const gananciaEn = t => (valorEn(PYG.largo, t) ?? 0) + (valorEn(PYG.corto, t) ?? 0) + (valorEn(PYG.bolsa, t) ?? 0);
 
 // ── La marea: nivel = precio de BTC; la línea = precio desde el que el bot vuelve a comprar ─
 function umbralBTC() {      // al cierre diario, BTC debe quedar sobre su cierre de hace 21 días y su media de 50
@@ -155,7 +158,7 @@ function pintarHoy() {
   const cifra = (t, v, s) => `<div class="cifra"><span class="t">${t}</span><span class="v">${v} <span class="s">${s}</span></span></div>`;
   $("cifras").innerHTML = cifra("Hoy", col(hoy, dinS(hoy)), pct(hoy / k.base, 2)) + cifra("Desde el inicio", col(k.gan, dinS(k.gan)), pct(k.gan / k.base, 1));
   pintarMar();
-  const abiertas = (R && R.pos ? tarjetaCorto(R.pos, k) : "") + k.largo.map(tarjetaLargo).join("");
+  const abiertas = (R && R.pos ? tarjetaCorto(R.pos, k) : "") + k.largo.map(tarjetaLargo).join("") + k.acc.map(tarjetaBolsa).join("");
   const abierto = [...$("abiertas").querySelectorAll("details")].map(x => x.open);        // no cerrar lo que se está leyendo
   $("abiertas").innerHTML = abiertas || `<p class="texto">Ninguna. Todo el capital está en USDT, que vale siempre un dólar, esperando una señal.</p>`;
   $("abiertas").querySelectorAll("details").forEach((x, i) => { x.open = !!abierto[i]; });
@@ -174,7 +177,7 @@ const rankingCorto = () => { const d = T0.detalle, b = Object.keys(d).filter(s =
 function tarjetaCorto(p, k) {
   const s = p.simbolo, n = nom(s), ahora = pxF(s), com = p.comision_usdt || 0, r = p.entrada / ahora - 1, usd = p.cantidad * (p.entrada - ahora) - com;
   const min = Math.min(p.min, ahora), mejor = p.entrada / min - 1, usdStop = p.cantidad * (p.entrada - p.stop) - 2 * com, S = p.seguro || {}, segura = S.nivel === "mitad" || mejor >= S.desde;
-  const capEntrada = k.fut - usd, rk = rankingCorto(), puesto = rk.indexOf(s), btc = T0.detalle[BTC] || {}, f = VIVO.fin[s], cobro = f ? p.cantidad * ahora * f.tasa : null;
+  const capEntrada = k.total - usd, rk = rankingCorto(), puesto = rk.indexOf(s), btc = T0.detalle[BTC] || {}, f = VIVO.fin[s], cobro = f ? p.cantidad * ahora * f.tasa : null;
   const reb = p.rebote && p.rebote.minimo_24h ? p.rebote.minimo_24h * (1 + p.rebote.x) : null;
   return `<div class="oper" style="--c:var(--corto)"><span class="lado">${FL.corto}Corto en ${n}: gana si baja</span>
     <div class="grande">${col(usd, dinS(usd))} <small class="${tono(r)}">${pct(r, 2)}</small></div>
@@ -202,6 +205,15 @@ function tarjetaLargo(p) {
       ${par("Lo mejor que ha ido", col(max / p.entrada - 1, pct(max / p.entrada - 1)))}${par("Invertido", din(p.invertido_usdt), `hace ${duracion((Date.now() - new Date(p.fecha)) / 1000)}`)}</div>
     <p class="nota" style="margin-top:8px">${esc(p.razon)}</p></div>`;
 }
+function tarjetaBolsa(p) {     // acciones y oro: compradas en Spot, sin apalancamiento
+  const r = p.ahora / p.entrada - 1, usd = p.cantidad * p.ahora - p.invertido_usdt, max = Math.max(p.max, p.ahora), usdStop = p.cantidad * p.stop - p.invertido_usdt;
+  return `<div class="oper" style="--c:var(--tercera)"><span class="lado">${FL.largo}${esc(p.nombre)}: gana si sube</span>
+    <div class="grande">${col(usd, dinS(usd))} <small class="${tono(r)}">${pct(r, 2)}</small></div>
+    ${sonda({ t: "Lo más alto" }, p.nombre, p.ahora, max, p.stop, p.entrada, "", true)}
+    <div class="pares">${par("Ahora", num(p.ahora), `compró a ${num(p.entrada)}`)}${par("Si toca el stop", col(usdStop, dinS(usdStop)), "solo para emergencias")}
+      ${par("Lo mejor que ha ido", col(max / p.entrada - 1, pct(max / p.entrada - 1)))}${par("Invertido", din(p.invertido_usdt), `hace ${duracion((Date.now() - new Date(p.fecha)) / 1000)}`)}</div>
+    <p class="nota" style="margin-top:8px">Se vende cuando el ${esc(p.nombre)} pierde la tendencia. Suele durar semanas o meses.</p></div>`;
+}
 function esperando(k) {
   const p = px(BTC), u = umbralBTC(), { estado } = mareaHoy(), c = new Date(); c.setUTCHours(24, 0, 0, 0); const h = hora(c), rk = rankingCorto(), pos = R && R.pos;
   let t = `<h3 style="margin-top:8px">Para comprar (largo)</h3>`;
@@ -213,8 +225,11 @@ function esperando(k) {
   t += pos ? `<p class="texto">Ya tiene ${nom(pos.simbolo)}. Una apuesta a la vez.</p>`
     : rk.length ? `<p class="texto">Revisa a las ${h}, en ${duracion((c - Date.now()) / 1000)}. Candidata: <b>${nom(rk[0])}</b>, la que más cae (${pct((T0.detalle[rk[0]] || {}).mom)} en 21 días).</p>`
     : `<p class="texto">Solo cuando BTC esté a la baja. Revisa a las ${h}.</p>`;
+  if (BO) t += `<h3>Para comprar acciones y oro</h3><ul class="checks">${BO.activos.map(a => { const tiene = k.acc.some(q => q.ticker === a.ticker);
+      return li(a.ok ? OK : NO, `<b>${esc(a.nombre)}</b>: ${a.razon ? esc(a.razon) + (tiene ? "; ya lo tiene" : "") : "sin datos todavía"}`); }).join("")}</ul>
+      <p class="texto">Compra hasta ${pctN(BO.parte, 0)} del capital entre los tres, solo con la bolsa de EE.UU. abierta.${BO.motivo ? ` Ahora: ${esc(BO.motivo)}.` : ""}</p>`;
   const A = B.reasignar || {}, mov = (A.movimientos || []).slice(-1)[0];
-  t += `<h3>Dónde está el dinero</h3><p class="texto">Largo (Spot) ${din(k.spot)}, corto (Futuros) ${din(k.fut)}. ${A.permiso ? "El bot lo mueve solo al lado que puede operar" : "Falta el permiso de transferencia para moverlo solo"}${mov ? `; la última vez, el ${dia(mov.t * 1000)}` : ""}.</p>`;
+  t += `<h3>Dónde está el dinero</h3><p class="texto">Largo (Spot) ${din(k.spot)}, corto (Futuros) ${din(k.fut)}${BO ? `, acciones y oro ${din(k.bol)}` : ""}. ${A.permiso ? "El bot lo mueve solo al lado que puede operar" : "Falta el permiso de transferencia para moverlo solo"}${mov ? `; la última vez, el ${dia(mov.t * 1000)}` : ""}.</p>`;
   return t;
 }
 function filaTitular(t) {
@@ -238,7 +253,7 @@ const LAB_ASIM = { ops: 374, hit: 56, gana: .053, pierde: -.045, reglas: [["Guar
 // ── Resultados ───────────────────────────────────────────────────────
 let rangoD = +(leer("rango-dias") || 30), modoAcum = "dinero", filtroOps = "todas";
 function diasPyG() {
-  const t0 = Math.min(...[PYG.largo[0], PYG.corto[0]].filter(Boolean).map(x => x[0])); if (!isFinite(t0)) return [];
+  const t0 = Math.min(...[PYG.largo[0], PYG.corto[0], (PYG.bolsa || [])[0]].filter(Boolean).map(x => x[0])); if (!isFinite(t0)) return [];
   const k = cuentas(), out = [], hoy = medianoche(); let ini = medianoche(new Date(t0 * 1000)), previo = gananciaEn(ini - 1);
   while (ini <= hoy) { const esHoy = ini === hoy, tot = esHoy ? k.gan : gananciaEn(ini + 86399); out.push({ t: ini, v: tot - previo, hoy: esHoy }); previo = tot; ini = medianoche(new Date((ini + 129600) * 1000)); }
   return out.slice(-rangoD);
@@ -273,13 +288,13 @@ function graficoAcum() {
     lec.innerHTML = `${dia(q * 1000)}, ${hora(q * 1000)}: ` + S.map(([n, , p]) => { const v = valorEn(p, q) ?? p[0][1]; return `${n} ${col(v, f(v))}`; }).join(" · "); }, () => { $("cur-a").setAttribute("visibility", "hidden"); lec.textContent = base; });
 }
 function todasOps() {
-  return [...(R ? R.operaciones : []).map(o => ({ ...o, lado: "corto", com: (o.usdt_entrada || 0) * .001, motivo: o.razon })), ...(B.operaciones || []).map(o => ({ ...o, lado: "largo", entrada: o.precio_entrada, salida: o.precio_salida, com: o.comision_usdt, motivo: o.razon_salida }))].sort((a, b) => new Date(b.fecha) - new Date(a.fecha));
+  return [...(BO ? BO.operaciones : []).map(o => ({ ...o, lado: "acciones", com: o.comision_usdt, motivo: o.razon })), ...(R ? R.operaciones : []).map(o => ({ ...o, lado: "corto", com: (o.usdt_entrada || 0) * .001, motivo: o.razon })), ...(B.operaciones || []).map(o => ({ ...o, lado: "largo", entrada: o.precio_entrada, salida: o.precio_salida, com: o.comision_usdt, motivo: o.razon_salida }))].sort((a, b) => new Date(b.fecha) - new Date(a.fecha));
 }
-const motivo = t => String(t || "").replace(/\d\.\d+e\+\d+/g, v => num(+v)).replace(/(\d)\.(\d+%)/g, "$1,$2");     // los textos viejos traen 4.57e+04
+const motivo = t => String(t || "").replace(/^\p{Ll}/u, c => c.toUpperCase()).replace(/\d\.\d+e\+\d+/g, v => num(+v)).replace(/(\d)\.(\d+%)/g, "$1,$2");     // los textos viejos traen 4.57e+04
 function operaciones() {
   const T = todasOps(), O = T.filter(o => filtroOps === "todas" || (filtroOps === "ganadas") === (o.resultado_usdt > 0)); if (!T.length) { $("ops").innerHTML = `<p class="nota">Aún no hay operaciones cerradas con dinero real.</p>`; return; }
   const con = T.filter(o => o.mejor != null), hi = Math.max(.02, ...con.map(o => o.mejor)) * 1.05, lo = -Math.max(.02, ...con.map(o => o.peor)) * 1.05, X = v => ((v - lo) / (hi - lo) * 100).toFixed(1), tot = O.reduce((a, o) => a + o.resultado_usdt, 0);
-  $("ops").innerHTML = `<p class="nota" style="margin-top:6px">${O.length} operaciones, ${col(tot, dinS(tot))} en total. La franja muestra lo peor y lo mejor que llegó a ir; el punto, dónde cerró.</p><ul class="lista">` + O.map((o, i) => `<li ${i >= 7 ? "hidden data-x" : ""}><div class="fila"><span><b>${nom(o.simbolo)}</b> <span class="etq ${o.lado === "corto" ? "c" : "l"}">${o.lado}</span> <span class="nota">${o.apertura ? dia(o.apertura) + " a " : ""}${dia(o.fecha)}</span></span><span class="der">${col(o.resultado_usdt, dinS(o.resultado_usdt))}</span></div>
+  $("ops").innerHTML = `<p class="nota" style="margin-top:6px">${O.length} operaciones, ${col(tot, dinS(tot))} en total. La franja muestra lo peor y lo mejor que llegó a ir; el punto, dónde cerró.</p><ul class="lista">` + O.map((o, i) => `<li ${i >= 7 ? "hidden data-x" : ""}><div class="fila"><span><b>${esc(o.nombre || nom(o.simbolo))}</b> <span class="etq ${o.lado[0]}">${o.lado}</span> <span class="nota">${o.apertura ? dia(o.apertura) + " a " : ""}${dia(o.fecha)}</span></span><span class="der">${col(o.resultado_usdt, dinS(o.resultado_usdt))}</span></div>
     ${o.mejor != null ? `<div class="rango" role="img" aria-label="Peor ${pct(-o.peor)}, mejor ${pct(o.mejor)}, cerró ${pct(o.retorno)}"><div class="via"></div><div class="tramo" style="left:${X(-o.peor)}%;width:${X(o.mejor) - X(-o.peor)}%"></div><div class="cero" style="left:${X(0)}%"></div><div class="fin" style="left:${X(o.retorno)}%;background:var(--${o.retorno >= 0 ? "sube" : "baja"})"></div></div>` : ""}
     <p class="nota">Cerró en ${pct(o.retorno)}${o.mejor != null ? `; llegó a ${pct(o.mejor)}` : ""}. ${esc(motivo(o.motivo))}</p></li>`).join("") + `</ul>` + (O.length > 7 ? `<button type="button" class="enlace" id="mas-ops">Ver las ${O.length}</button>` : "");
   if ($("mas-ops")) $("mas-ops").onclick = ev => { document.querySelectorAll("[data-x]").forEach(q => q.hidden = false); ev.target.remove(); };
@@ -300,8 +315,8 @@ function resultados() {
   const D = diasPyG(), c = D.filter(d => !d.hoy).map(d => d.v), g = c.filter(v => v > .005).length, pe = c.filter(v => v < -.005).length, prom = c.length ? c.reduce((a, v) => a + v, 0) / c.length : 0;
   $("dias-resumen").innerHTML = par("Días con ganancia", `${g} de ${c.length}`, `${pe} con pérdida`) + par("Promedio por día", col(prom, dinS(prom))) + par("Mejor día", col(1, dinS(Math.max(0, ...c)))) + par("Peor día", col(-1, dinS(Math.min(0, ...c))));
   graficoDias(D); graficoAcum(); operaciones(); asimetria();
-  const k = cuentas(), cs = (R && R.costos) || {}, OL = B.operaciones || [], pos = R && R.pos, ab = (pos ? pos.cantidad * (pos.entrada - pxF(pos.simbolo)) : 0) + k.largo.reduce((a, q) => a + (q.cantidad || 0) * (q.ahora - q.entrada), 0);
-  const F = [["Cortos cerrados", cs.REALIZED_PNL ?? 0], ["Largos cerrados", OL.reduce((a, o) => a + o.resultado_usdt + (o.comision_usdt || 0), 0)], ["Lo abierto, si cerrara ahora", ab], ["Comisiones de Binance", (cs.COMMISSION ?? 0) - (B.comisiones_largo || 0)], ["Financiamiento", cs.FUNDING_FEE ?? 0]], otros = k.gan - F.reduce((a, f) => a + f[1], 0);
+  const k = cuentas(), cs = (R && R.costos) || {}, OL = B.operaciones || [], pos = R && R.pos, ab = (pos ? pos.cantidad * (pos.entrada - pxF(pos.simbolo)) : 0) + k.largo.reduce((a, q) => a + (q.cantidad || 0) * (q.ahora - q.entrada), 0) + k.acc.reduce((a, q) => a + q.cantidad * q.ahora - q.invertido_usdt, 0);
+  const F = [["Cortos cerrados", cs.REALIZED_PNL ?? 0], ["Largos cerrados", OL.reduce((a, o) => a + o.resultado_usdt + (o.comision_usdt || 0), 0)], ["Acciones y oro vendidos", (BO ? BO.operaciones : []).reduce((a, o) => a + o.resultado_usdt, 0)], ["Lo abierto, si cerrara ahora", ab], ["Comisiones de Binance", (cs.COMMISSION ?? 0) - (B.comisiones_largo || 0)], ["Financiamiento", cs.FUNDING_FEE ?? 0]], otros = k.gan - F.reduce((a, f) => a + f[1], 0);
   if (Math.abs(otros) >= .005) F.push(["Ajustes y redondeos", otros]);
   $("desglose").innerHTML = `<ul class="lista">${F.map(([n, v]) => `<li class="fila"><span>${n}</span><span class="der">${col(v, dinS(v))}</span></li>`).join("")}<li class="fila"><b>Total</b><span class="der">${col(k.gan, dinS(k.gan))} (${pct(k.gan / k.base)})</span></li></ul>`;
   $("movs").innerHTML = `<p class="texto">Aportado: <b>${din(k.base)}</b>. Los aportes y traspasos no cuentan como ganancia.</p><ul class="lista">${(B.movimientos || []).map(x => { const tr = x.donde.includes("→"); return `<li class="fila"><span>${tr ? (x.quien === "bot" ? "Traspaso del bot" : "Traspaso tuyo") : x.usdt >= 0 ? "Aporte tuyo" : "Retiro tuyo"}<br><span class="nota">${esc(x.donde)}, ${dia(x.t * 1000)}</span></span><span class="der">${tr ? din(x.usdt) : dinS(x.usdt)}</span></li>`; }).join("")}</ul>`;
@@ -440,22 +455,27 @@ function simular() {
   const caja = $("sim-res"), inp = $("sim-monto"); if (!SIM) { caja.innerHTML = `<p class="nota">Se llena en la próxima actualización del bot.</p>`; return; }
   if (+inp.value !== simM) inp.value = simM;
   opciones("sim-chips", [["100000", "$100 mil"], ["500000", "$500 mil"], ["1000000", "$1 millón"], ["5000000", "$5 millones"]], () => String(simM), v => { simM = +v; guardar("sim-monto", simM); simular(); });
-  const n = Math.min(SIM.largo.length, SIM.corto.length), t0 = Date.parse(SIM.desde + "T00:00:00Z"), A = {}; let eq = 1, max = 1, ca = 0; const r = [];
-  for (let i = 0; i < n; i++) { const x = Math.max(-.99, SIM.largo[i] + SIM.corto[i]), y = new Date(t0 + i * 864e5).getUTCFullYear(); r.push(x); A[y] = (A[y] ?? 1) * (1 + x); eq *= 1 + x; max = Math.max(max, eq); ca = Math.min(ca, eq / max - 1); }
+  const n = Math.min(SIM.largo.length, SIM.corto.length, (SIM.total || SIM.largo).length), t0 = Date.parse(SIM.desde + "T00:00:00Z"), A = {}; let eq = 1, max = 1, ca = 0; const r = [];
+  for (let i = 0; i < n; i++) { const x = Math.max(-.99, SIM.total ? SIM.total[i] : SIM.largo[i] + SIM.corto[i]), y = new Date(t0 + i * 864e5).getUTCFullYear(); r.push(x); A[y] = (A[y] ?? 1) * (1 + x); eq *= 1 + x; max = Math.max(max, eq); ca = Math.min(ca, eq / max - 1); }
   const ys = Object.keys(A).filter(y => +y !== +SIM.desde.slice(0, 4)), g = r.filter(x => x > .0005), p = r.filter(x => x < -.0005), tope = Math.max(...ys.map(y => Math.abs(A[y] - 1)));
   const o = ys.map(y => A[y] - 1).sort((a, b) => a - b), tip = (o[(o.length - 1) >> 1] + o[o.length >> 1]) / 2;     // el año del medio: un solo año enorme (2021) no lo infla
   caja.innerHTML = simM > 0 ? `<p class="nota" style="margin:12px 0 0">En un año típico, con las reglas de hoy</p><div class="resultado">${col(tip, pesosS(simM * tip))}</div>
     <p class="texto">Es ${pct(tip, 0)}: el año del medio entre los últimos ${o.length}, después de comisiones. El peor dio ${pct(o[0], 0)} y el mejor ${pct(o[o.length - 1], 0)}. En el camino llegó a caer ${pctN(ca, 0)} desde un máximo: con ese monto, unos ${pesos(simM * ca)}.</p>
     <div class="pares">${par("Días con ganancia", pctN(g.length / n, 0), `en promedio ${pesosS(simM * g.reduce((a, x) => a + x, 0) / g.length)}`)}${par("Días con pérdida", pctN(p.length / n, 0), `en promedio ${pesosS(simM * p.reduce((a, x) => a + x, 0) / p.length)}`)}${par("Días sin operar", pctN(1 - (g.length + p.length) / n, 0), "esperando señal")}</div>
     <h3>Año por año</h3><div class="balanza">${ys.map(y => `<span>${y}</span><div class="b"><i style="width:${Math.abs(A[y] - 1) / tope * 55}%;background:var(--${A[y] >= 1 ? "sube" : "baja"})"></i><b>${pct(A[y] - 1, 0)}</b></div>`).join("")}</div>
-    <p class="nota">Antes este simulador mostraba mucho más. Estaba inflado: usaba 5 criptos que hoy sabemos que sobrevivieron. Ahora usa las 5 más transadas de cada momento. Lo que viene puede ser peor que lo que pasó.</p>` : `<p class="nota">Escribe un monto.</p>`;
+    <p class="nota">Antes este simulador mostraba mucho más. Estaba inflado: usaba 5 criptos que hoy sabemos que sobrevivieron. Ahora usa las 5 más transadas de cada momento${SIM.total ? ", y suma acciones y oro" : ""}. Lo que viene puede ser peor que lo que pasó.</p>` : `<p class="nota">Escribe un monto.</p>`;
 }
+const NP = B.noticias_prueba;     // bot/sombra_noticias.py
 // Veredictos: "si" en uso, "no" descartado, "ojo" prometedor, sin dinero todavía. Números de los backtest_*.py del repositorio.
 const PRUEBAS = [
   ["si", "Seguir la tendencia de 21 y 50 días", "Compra lo que sube y apuesta contra lo que cae. Es lo que mejor ha resistido, en los años buenos y en los malos.", "Moskowitz, Ooi y Pedersen (2012), Time Series Momentum"],
   ["si", "No comprar si BTC está a la baja", "Desde el 13 de noviembre, comprar las 20 criptos más grandes con tendencia habría perdido 2,5%, y las medianas 23%.", "Liu, Tsyvinski y Wu (2022), Common Risk Factors in Cryptocurrency"],
   ["si", "Salir del corto si rebota 7%", "Subió el resultado de 8,6% a 15,8% al año, mejor en las dos mitades de la historia."],
   ["si", "Si el lote mínimo arriesga más de 6%, probar otra cripto", "El corto de BTC del 22 de diciembre arriesgaba 8,8% del capital porque Binance no deja apostar menos. Con la regla nueva: 18,2% al año contra 14,5%, y menos caída."],
+  ["si", "Acciones y oro dentro de Binance", "Activado el 24 de diciembre. Comprar S&P 500, Nasdaq y oro solo cuando van al alza dio 9,1% al año desde 2006, con peor caída de 18%. Junto al resto, el año típico simulado sube de 21% a 31%. Son versiones digitales: además del precio, dependen de la empresa que las emite.", "Moreira y Muir (2017), Volatility-Managed Portfolios"],
+  ["no", "Muchas ganancias chicas y rápidas", "960 combinaciones de entrar y salir rápido, con costos reales. Solo 1% ganó en 2020 a 2023, 5% en 2024 a 2026 y ninguna en los dos períodos. Con meta de 1% y stop de 5% acierta 82% de las veces y aun así pierde: una mala se come muchas buenas."],
+  ["no", "Subirse a los movimientos bruscos", "Seguir un golpe de precio de 3 a 6 horas se veía muy bien en las 5 criptos del bot. En otras 5 que no se habían mirado perdió en 7 de 8 pruebas: era suerte."],
+  ["no", "Comprar con noticias buenas", "En dos años de titulares, comprar BTC después de una noticia muy buena perdió en promedio 0,05% y 0,22% al día siguiente. Cuando la noticia sale, el precio ya subió."],
   ["no", "Tomar la ganancia antes", "Guardar más, o desde +3%, bajó el resultado de 16% a entre 2% y 11% al año. Se pierden las pocas caídas grandes que pagan todo."],
   ["no", "Acercar el stop", "Con tope de 4% o 5% de pérdida, el resultado es parecido, pero la peor caída pasa de 34% a cerca de 60%: el ruido normal lo saca antes de tiempo."],
   ["no", "Criptos chicas y medianas en largo", "Comprando las del puesto 21 al 400 cuando subían: entre −8% y −17% al año con el filtro de BTC, y mucho peor sin él. Por cada una que explota, muchas se hunden."],
@@ -466,7 +486,7 @@ const PRUEBAS = [
   ["no", "Velas japonesas", "Un modelo que solo mira la forma de las velas pierde dinero en las 150 criptos más transadas, y sacarlas del modelo completo no lo empeora.", "Marshall, Young y Rose (2006), Candlestick Technical Trading Strategies"],
   ["ojo", "Machine learning para elegir entre 50 criptos", "Con unas 30 señales, ordena las criptos algo mejor que el azar. Comprando las mejores y vendiendo las peores dio cerca de 12% al año, con caída de 32%. Se probaron 36 combinaciones, así que puede ser suerte, y pide unas 20 posiciones a la vez: con este capital no alcanza.", "Bailey y López de Prado (2014), The Deflated Sharpe Ratio"],
   ["ojo", "Señal de noticias a 7 días", "En vivo viene acertando más que el azar, pero son pocas mediciones. Se sigue midiendo antes de darle dinero."],
-  ["ojo", "Acciones y oro dentro de Binance", "Seguir la tendencia de S&P 500, Nasdaq y oro dio 8,6% al año desde 2006, con peor caída de 16%. Se mueve distinto que BTC. Necesita que tú decidas, porque depende de la empresa que emite esas acciones digitales.", "Moreira y Muir (2017), Volatility-Managed Portfolios"],
+  ["ojo", "Apostar a la baja tras una noticia mala", `Con stop de 3% y salida a las 24 horas, ganó 22% y 35% en los dos años medidos. Son pocas operaciones para confiar, así que se prueba en vivo sin dinero. ${NP && NP.n ? `Van ${NP.n} de ${NP.minimo}: ${NP.ganadas} ganadas, ${pct(NP.total)} en total.` : "Todavía no hay ninguna medida en vivo."}`],
 ];
 function laboratorio() {
   simular(); $("sim-monto").oninput = ev => { simM = Math.max(0, +ev.target.value || 0); guardar("sim-monto", simM); clearTimeout(simular.t); simular.t = setTimeout(simular, 300); };
@@ -476,6 +496,7 @@ function laboratorio() {
   const L = B.limites || {}, h = (() => { const c = new Date(); c.setUTCHours(24, 0, 0, 0); return hora(c); })();
   $("reglas").innerHTML = `<h3 style="color:var(--largo)">Largo: gana si sube</h3><p class="texto">Compra BTC, ETH, SOL, BNB o XRP, hasta 3 a la vez, si suben hace 21 días y están sobre su promedio de 50. Solo si BTC también. Vende cuando la tendencia se corta o toca el stop.</p>
     <h3 style="color:var(--corto)">Corto: gana si baja</h3><p class="texto">Con BTC a la baja, a las ${h} apuesta contra la que más cae, sin apalancamiento. El stop va a 2 veces el movimiento normal de un día, con tope de 10%. Desde +5% asegura la mitad de lo ganado.</p>
+    ${BO ? `<h3 style="color:var(--tercera)">Acciones y oro: gana si suben</h3><p class="texto">Compra S&amp;P 500, Nasdaq 100 y oro dentro de Binance, un tercio cada uno, hasta ${pctN(BO.parte, 0)} del capital y sin apalancamiento. Compra si el precio está sobre su promedio de 200 días, el de 50 está sobre el de 200 y vale más que hace 6 meses. Vende cuando eso deja de cumplirse, o si cae ${pctN(BO.stop, 0)} desde la compra.</p>` : ""}
     <h3>Límites</h3><ul class="checks">${li(OK, `Cada corto arriesga cerca de ${pctN(L.riesgo_op || .05, 0)} del capital, y nunca más de ${pctN(L.riesgo_max_op || .06, 0)}. Los abiertos antes del 23 de diciembre no tenían ese tope.`)}${li(OK, `Si el corto pierde ${pctN(L.perdida_max || .25, 0)} desde su inicio, deja de operar solo.`)}${li(OK, "La clave de Binance no permite retiros.")}${li(OK, "Los stops quedan puestos en Binance: funcionan aunque el servidor se caiga.")}</ul>`;
   const I = B.ia, H = I.historial || {}, D = (I.decisiones || []).slice(0, 5);
   $("ia").innerHTML = `<div class="pares">${par("Estado", IA_OK ? "Conectada" : "Desconectada")}${par("Decisiones medidas", H.decisiones_evaluadas ?? "—")}${par("Veces que cambió la regla", H.desvios_de_la_base ?? "—", H.desvios_de_la_base ? `${H.desvios_que_superaron_a_la_base} mejoraron` : "")}</div><p class="texto" style="margin-top:12px">Lee noticias y titulares y revisa cada decisión. Se gana más poder solo si sus cambios le ganan a las reglas.</p>
