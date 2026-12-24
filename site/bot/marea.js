@@ -94,7 +94,7 @@ function avisos() {
   if (R && R.pausado) a.push(`<b>El corto está en pausa:</b> perdió ${pctN((B.limites || {}).perdida_max || 0.25, 0)} desde su inicio y no abre más.`);
   if (BO && BO.pausado) a.push("<b>Acciones y oro en pausa:</b> llegaron a su límite de pérdida y no compran más.");
   if (B.ia.activa && !IA_OK) { const d = B.ia.vencida_desde ? Math.floor((Date.now() / 1000 - B.ia.vencida_desde) / 86400) : 0;
-    a.push(`<b>La IA está desconectada${d > 0 ? ` hace ${d} ${d === 1 ? "día" : "días"}` : ""}.</b> El bot sigue operando con sus reglas. Para reconectarla, en el PC: doble clic en RECONECTAR_IA.bat (carpeta bot-trading), elige tu cuenta y autoriza.`); }
+    a.push(`<b>La IA está desconectada${d > 0 ? ` hace ${d} ${d === 1 ? "día" : "días"}` : ""}.</b> El bot sigue operando con sus reglas. Para reconectarla desde el celular, pide a Claude un «enlace para reconectar la IA». En el PC: doble clic en RECONECTAR_IA.bat.`); }
   (B.noticias.alertas || []).forEach(x => a.push(`<b>Noticia de alto impacto</b> (${esc(x.fuente)}): ${esc(x.titulo)}. Compras nuevas bloqueadas por unas horas.`));
   $("avisos").innerHTML = a.map(x => `<div class="aviso">${x}</div>`).join("");
 }
