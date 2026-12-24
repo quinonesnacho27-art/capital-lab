@@ -193,7 +193,9 @@ function tarjetaCorto(p, k) {
       ${li("1", `Si sube a <b>${num(p.stop)}</b>. El stop ya está puesto en Binance y se ejecuta aunque el bot se apague.`)}
       ${reb ? li("2", `Si rebota ${pctN(p.rebote.x, 0)} desde lo más bajo del último día: hoy eso es <b>${num(reb)}</b>.`) : ""}
       ${li("3", `Si deja de ser de las 2 que más caen. Ahora es la ${puesto >= 0 ? `número ${puesto + 1}` : "que ya salió de la lista"}.`)}
-      ${li("4", `Si BTC deja de estar a la baja. Lleva ${pct(btc.mom)} en 21 días.`)}</ul>
+      ${li("4", `Si BTC deja de estar a la baja. Lleva ${pct(btc.mom)} en 21 días.`)}
+      ${p.gestion || (R.ia || {}).manda ? li("5", `Si la IA decide salir: ${(R.ia || {}).manda && !R.ia.manda.cerrar ? "por ahora solo opina, perdió el mando por sus resultados" : `necesita ver ${Math.round(((R.ia || {}).cerrar_min_prob || .6) * 100)}% o más de probabilidad de subida`}.`) : ""}</ul>
+      ${p.gestion ? `<p class="texto"><b>La IA lo revisó a las ${hora(p.gestion.fecha)} y decidió ${p.gestion.decision === "cerrar" ? "que convenía salir" : "mantenerlo"}</b> (${Math.round(p.gestion.prob_sube_24h * 100)}% de que suba en 24 horas). ${esc(p.gestion.tesis)}</p>` : ""}
       ${p.ia ? `<p class="texto">La IA ${p.ia.decision === "esperar" ? "prefería esperar" : "lo aprobó"} (confianza ${Math.round(p.ia.confianza * 100)}%): ${esc(p.ia.tesis)}</p>` : `<p class="texto">La IA estaba desconectada al abrir: decidieron las reglas.</p>`}</details></div>`;
 }
 function tarjetaLargo(p) {
