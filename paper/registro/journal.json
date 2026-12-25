@@ -178,15 +178,24 @@
    "precio_entrada_usd": 676.72,
    "stop_usd": 641.22,
    "invertido_clp": 186162
+  },
+  {
+   "ticker": "SPY",
+   "estrategia": "Ruptura 20 días",
+   "fecha_entrada": "2026-12-24",
+   "razon_entrada": "Cierre sobre el máximo de 20 días (ruptura)",
+   "precio_entrada_usd": 740.23,
+   "stop_usd": 716.53,
+   "invertido_clp": 304202
   }
  ],
  "metricas": {
-  "sesiones": 100,
+  "sesiones": 101,
   "n_trades": 11,
-  "sharpe": -1.05,
+  "sharpe": -1.07,
   "max_drawdown": -0.0693,
   "win_rate": 0.1818,
-  "retorno_total": -0.0254,
-  "resultado_clp": -25399
+  "retorno_total": -0.026,
+  "resultado_clp": -26047
  }
 }
