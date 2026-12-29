@@ -190,12 +190,12 @@
   }
  ],
  "metricas": {
-  "sesiones": 101,
+  "sesiones": 102,
   "n_trades": 11,
-  "sharpe": -1.07,
+  "sharpe": -1.09,
   "max_drawdown": -0.0693,
   "win_rate": 0.1818,
-  "retorno_total": -0.026,
-  "resultado_clp": -26047
+  "retorno_total": -0.0269,
+  "resultado_clp": -26907
  }
 }
